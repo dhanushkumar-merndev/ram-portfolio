@@ -1,26 +1,96 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #031a17;
+  --color-emerald-950: #04211e;
+  --color-emerald-900: #07332f;
+  --color-emerald-800: #0c4640;
+  --color-emerald-700: #135a52;
+  --color-gold: #c9a66b;
+  --color-gold-light: #e6cb94;
+  --color-gold-deep: #9c7a45;
+  --color-ivory: #f2ebdd;
+  --color-mist: #b7c4bf;
+  --color-line: rgb(201 166 107 / 0.22);
+
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-jost), "Jost", system-ui, sans-serif;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--color-emerald-950);
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-emerald-950);
+    color: var(--color-ivory);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-emerald-950);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-gold-light);
+    outline-offset: 4px;
+  }
+  body.is-loading {
+    overflow: hidden;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility container-x {
+  width: min(100% - 2.5rem, 1360px);
+  margin-inline: auto;
+  @media (min-width: 768px) {
+    width: min(100% - 5rem, 1360px);
+  }
 }
+
+/* brushed gold text, like the logo */
+@utility text-gold-gradient {
+  background: linear-gradient(
+    100deg,
+    #9c7a45 0%,
+    #e6cb94 28%,
+    #c9a66b 50%,
+    #f1dcae 68%,
+    #a8834c 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-gold-gradient {
+  background: linear-gradient(110deg, #a8834c 0%, #e6cb94 45%, #c9a66b 70%, #9c7a45 100%);
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+
+
+/* SplitText line masks */
+.split-line {
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
