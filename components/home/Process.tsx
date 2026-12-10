@@ -7,24 +7,58 @@ import Eyebrow from "../ui/Eyebrow";
 import SplitHeading from "../ui/SplitHeading";
 import Reveal from "../ui/Reveal";
 
-/** "06 / The process": four steps strung along a gold line that draws with scroll. */
+/**
+ * "06 / The process": four steps on a timeline. Each step has a marker, and a connector
+ * runs from one marker to the next (vertical on mobile, horizontal from md up), so the
+ * line starts and ends exactly on a marker. Scrolling fills the connectors in gold and
+ * lights each step as the line reaches it.
+ */
 export default function Process({ n = "06" }: { n?: string }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
+      const items = gsap.utils.toArray<HTMLElement>(".pr-step");
+      const fills = gsap.utils.toArray<HTMLElement>(".pr-fill");
+      const segments = Math.max(fills.length, 1);
+      const light = (p: number) => items.forEach((li, i) => li.classList.toggle("is-on", p > 0 && p >= i / segments - 0.001));
+
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          ".pr-line",
-          { scaleX: 0, scaleY: 0 },
-          { scaleX: 1, scaleY: 1, ease: "none", scrollTrigger: { trigger: ".pr-steps", start: "top 75%", end: "bottom 55%", scrub: true } },
-        );
-        gsap.utils.toArray<HTMLElement>(".pr-step").forEach((step) => {
-          gsap.from(step.querySelectorAll(".pr-anim"), { y: 36, autoAlpha: 0, stagger: 0.08, duration: 1.2, scrollTrigger: { trigger: step, start: "top 82%", once: true } });
-          gsap.from(step.querySelector(".pr-dot"), { scale: 0, duration: 0.8, ease: "back.out(3)", scrollTrigger: { trigger: step, start: "top 78%", once: true } });
-        });
-      });
+      mm.add(
+        { desktop: "(min-width: 768px)", motion: "(prefers-reduced-motion: no-preference)" },
+        (ctx) => {
+          const { desktop, motion } = ctx.conditions as { desktop: boolean; motion: boolean };
+          if (!motion) {
+            gsap.set(fills, { scaleX: 1, scaleY: 1 });
+            light(1);
+            return;
+          }
+          const axis = desktop ? "scaleX" : "scaleY";
+          gsap.set(fills, { scaleX: desktop ? 0 : 1, scaleY: desktop ? 1 : 0 });
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: ".pr-steps",
+              start: desktop ? "top 75%" : "top 65%",
+              end: desktop ? "top 30%" : "bottom 60%",
+              scrub: 0.6,
+              onUpdate: (self) => light(self.progress),
+            },
+          });
+          fills.forEach((f) => tl.to(f, { [axis]: 1, ease: "none", duration: 1 }));
+
+          items.forEach((li) =>
+            gsap.from(li.querySelectorAll(".pr-anim"), {
+              y: 30,
+              autoAlpha: 0,
+              stagger: 0.08,
+              duration: 1.1,
+              ease: "expo.out",
+              scrollTrigger: { trigger: li, start: "top 85%", once: true },
+            }),
+          );
+          return () => light(0);
+        },
+      );
     },
     { scope: root },
   );
@@ -43,17 +77,41 @@ export default function Process({ n = "06" }: { n?: string }) {
           </p>
         </Reveal>
 
-        <ol className="pr-steps relative mt-16 grid gap-12 pl-8 md:mt-24 md:grid-cols-4 md:gap-8 md:pl-0">
-          <span className="absolute left-0 top-0 h-full w-px bg-line/70 md:h-px md:w-full" aria-hidden />
-          <span className="pr-line absolute left-0 top-0 h-full w-px origin-top bg-gold md:h-px md:w-full md:origin-left" aria-hidden />
-          {steps.map((s, i) => (
-            <li key={s.title} className="pr-step relative md:pt-10">
-              <span className="pr-dot absolute -left-8 top-1 h-[7px] w-[7px] -translate-x-1/2 rounded-full bg-gold md:-top-[3px] md:left-0 md:translate-x-0" aria-hidden />
-              <p className="pr-anim text-[11px] font-semibold tracking-[0.2em] text-muted">0{i + 1} /</p>
-              <h3 className="pr-anim mt-4 font-serif text-[2.2rem] text-ivory">{s.title}</h3>
-              <p className="pr-anim mt-3 max-w-[250px] text-[14px] leading-[1.75] text-muted">{s.body}</p>
-            </li>
-          ))}
+        <ol className="pr-steps mt-16 grid gap-12 md:mt-24 md:grid-cols-4 md:gap-8">
+          {steps.map((s, i) => {
+            const last = i === steps.length - 1;
+            return (
+              <li key={s.title} className="pr-step group relative grid grid-cols-[13px_1fr] gap-x-6 md:block md:pt-12">
+                {/* connector to the next marker: track plus scroll-driven gold fill */}
+                {!last && (
+                  <span
+                    aria-hidden
+                    className="absolute left-[6px] top-[13px] h-[calc(100%+3rem-13px)] w-px bg-line/70 md:left-[13px] md:top-[6px] md:h-px md:w-[calc(100%+2rem-13px)]"
+                  >
+                    <span className="pr-fill absolute inset-0 origin-top bg-gold md:origin-left" />
+                  </span>
+                )}
+
+                {/* marker */}
+                <span
+                  aria-hidden
+                  className="relative z-10 flex h-[13px] w-[13px] items-center justify-center rounded-full border border-line bg-coal transition-[border-color,box-shadow] duration-500 group-[.is-on]:border-gold group-[.is-on]:shadow-[0_0_0_5px_rgb(185_164_123/0.12)] md:absolute md:left-0 md:top-0"
+                >
+                  <span className="h-[5px] w-[5px] scale-0 rounded-full bg-gold transition-transform duration-500 ease-luxe group-[.is-on]:scale-100" />
+                </span>
+
+                <div className="-mt-[2px] md:mt-0">
+                  <p className="pr-anim text-[11px] font-semibold tracking-[0.2em] text-muted transition-colors duration-500 group-[.is-on]:text-gold">
+                    0{i + 1} /
+                  </p>
+                  <h3 className="pr-anim mt-4 font-serif text-[2.2rem] leading-none text-ivory/60 transition-colors duration-500 group-[.is-on]:text-ivory">
+                    {s.title}
+                  </h3>
+                  <p className="pr-anim mt-4 max-w-[260px] text-[14px] leading-[1.75] text-muted">{s.body}</p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>
