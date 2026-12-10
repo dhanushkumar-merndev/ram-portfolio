@@ -2,39 +2,47 @@
 @import "lenis/dist/lenis.css";
 
 @theme {
-  --color-ink: #031a17;
-  --color-emerald-950: #04211e;
-  --color-emerald-900: #07332f;
-  --color-emerald-800: #0c4640;
-  --color-emerald-700: #135a52;
-  --color-gold: #c9a66b;
-  --color-gold-light: #e6cb94;
-  --color-gold-deep: #9c7a45;
-  --color-ivory: #f2ebdd;
-  --color-mist: #b7c4bf;
-  --color-line: rgb(201 166 107 / 0.22);
+  --color-ink: #0e0e0d;
+  --color-coal: #171715;
+  --color-coal-2: #20201d;
+  --color-coal-3: #292923;
+  --color-plate: #23231f;
+  --color-ivory: #eee9df;
+  --color-muted: #aaa79d;
+  --color-gold: #b9a47b;
+  --color-gold-light: #d8c8a2;
+  --color-gold-deep: #8f7c56;
+  --color-line: #504b3e;
+  --color-brand: #0a3533;
 
-  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
-  --font-sans: var(--font-jost), "Jost", system-ui, sans-serif;
+  --font-serif: var(--font-italiana), "Italiana", Georgia, serif;
+  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
 
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
-    background: var(--color-emerald-950);
+    background: var(--color-coal);
     color-scheme: dark;
   }
   body {
-    background: var(--color-emerald-950);
+    background: var(--color-coal);
     color: var(--color-ivory);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
   ::selection {
     background: var(--color-gold);
-    color: var(--color-emerald-950);
+    color: var(--color-ink);
   }
   :focus-visible {
     outline: 1.5px solid var(--color-gold-light);
@@ -43,54 +51,47 @@
   body.is-loading {
     overflow: hidden;
   }
-}
-
-@utility container-x {
-  width: min(100% - 2.5rem, 1360px);
-  margin-inline: auto;
-  @media (min-width: 768px) {
-    width: min(100% - 5rem, 1360px);
+  .intro-seen body.is-loading {
+    overflow: auto;
+  }
+  .intro-seen .preloader {
+    display: none;
   }
 }
 
-/* brushed gold text, like the logo */
-@utility text-gold-gradient {
-  background: linear-gradient(
-    100deg,
-    #9c7a45 0%,
-    #e6cb94 28%,
-    #c9a66b 50%,
-    #f1dcae 68%,
-    #a8834c 100%
-  );
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+@utility container-x {
+  width: min(100% - 2.5rem, 1320px);
+  margin-inline: auto;
+  @media (min-width: 768px) {
+    width: min(100% - 5rem, 1320px);
+  }
 }
 
-@utility bg-gold-gradient {
-  background: linear-gradient(110deg, #a8834c 0%, #e6cb94 45%, #c9a66b 70%, #9c7a45 100%);
-}
-
+/* "01 / THE DESIGNER" style labels from the studio's own design */
 @utility eyebrow {
   font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-gold);
 }
 
+@utility display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
 
-
-/* SplitText line masks */
-.split-line {
-  overflow: hidden;
-  padding-bottom: 0.06em;
+/* SplitText lines: extra room so descenders are not clipped by the mask */
+.split-line-inner {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
 }
-
